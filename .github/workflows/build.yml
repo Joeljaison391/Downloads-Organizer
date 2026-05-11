@@ -1,10 +1,8 @@
 name: Build and Upload Executable
 
-on:
-  push:
-    branches:
-      - main
-  pull_request:
+on: 
+  workflow_dispatch:
+  push: 
 
 jobs:
   build:
@@ -12,22 +10,25 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up Rust
-        uses: actions-rs/toolchain@v1
-        with:
-          toolchain: stable
-          profile: minimal
-          override: true
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@v2
 
       - name: Build Executable (downloadManager)
+        env:
+          # This tells Swatinem to include sccache if present
+          # and optimizes target directory caching
+          CARGO_INCREMENTAL: 0 
         run: |
           cargo build --release --bin downloadManager
           echo "Application (downloadManager) built successfully."
 
       - name: Upload Executable Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: downloadManager-executable
           path: target/release/downloadManager
